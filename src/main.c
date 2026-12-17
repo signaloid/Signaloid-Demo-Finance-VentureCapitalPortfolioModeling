@@ -83,8 +83,7 @@ main(int argc, char *  argv[])
 		start = clock();
 	}
 
-	bool isSelectedOutputScalar = (arguments.common.outputSelect != kOutputVariableIndexMax) &&
-	                              (outputVariableTypes[arguments.common.outputSelect] == kOutputVariableTypeScalar);
+	const bool isScalarOutputSelected = isSelectedOutputScalar(&arguments.common, outputVariableTypes, kOutputVariableIndexMax);
 
 	if (arguments.common.isMonteCarloMode)
 	{
@@ -94,7 +93,7 @@ main(int argc, char *  argv[])
 		 *	If not doing UxHw version, then approximate the cost of the third phase of
 		 *	Monte Carlo (post-processing), by calculating the mean and variance.
 		 */
-		if (!isSelectedOutputScalar)
+		if (!isScalarOutputSelected)
 		{
 			meanAndVariance = calculateMeanAndVarianceOfDoubleSamples(monteCarloOutputSamples, arguments.common.numberOfMonteCarloIterations);
 			output          = outputVariables[arguments.common.outputSelect] = meanAndVariance.mean;
@@ -116,7 +115,7 @@ main(int argc, char *  argv[])
 
 	CommonCommandLineArguments printArguments = arguments.common;
 
-	if (arguments.common.isMonteCarloMode && isSelectedOutputScalar)
+	if (arguments.common.isMonteCarloMode && isScalarOutputSelected)
 	{
 		printArguments.isMonteCarloMode             = false;
 		printArguments.numberOfMonteCarloIterations = 1;
@@ -133,7 +132,8 @@ main(int argc, char *  argv[])
 			outputVariables,
 			outputVariableDescriptions,
 			kOutputVariableIndexMax,
-			applicationDescription
+			applicationDescription,
+			outputVariableTypes
 		);
 	}
 	/*
@@ -147,7 +147,8 @@ main(int argc, char *  argv[])
 			outputVariables,
 			outputVariableNames,
 			outputVariableDescriptions,
-			monteCarloOutputSamples
+			monteCarloOutputSamples,
+			outputVariableTypes
 		);
 	}
 
@@ -164,7 +165,7 @@ main(int argc, char *  argv[])
 	 */
 	if (arguments.common.isMonteCarloMode)
 	{
-		size_t samplesToSave = isSelectedOutputScalar
+		size_t samplesToSave = isScalarOutputSelected
 		                ? 1
 		                : arguments.common.numberOfMonteCarloIterations;
 
